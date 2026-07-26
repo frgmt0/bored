@@ -27,6 +27,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
+import { fileURLToPath } from "node:url";
 import { lintFlowSpec } from "./spec/lint.js";
 import { maxVisitsOf } from "./spec/types.js";
 import { RunStore } from "./run/store.js";
@@ -153,14 +154,22 @@ switch (command) {
     const root = rootDir();
     const repo = arg("--repo") ?? process.cwd();
     const port = Number(arg("--port") ?? 7770);
+    const readOnly = has("--read-only") || process.env["BORED_READONLY"] === "1";
+    // Default to the built SPA next to this module (dist/cli.js → ../web/dist,
+    // src/cli.ts → ../web/dist); --static overrides, --no-ui disables it.
+    const staticDir = has("--no-ui")
+      ? undefined
+      : (arg("--static") ??
+        path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "web", "dist"));
     const workerCmd = arg("--worker");
-    if (!workerCmd) {
+    // A read-only public view serves reads only; it never spawns workers.
+    if (!workerCmd && !readOnly) {
       fail(
         'serve needs --worker "cmd arg…" — the command spawned per seat in its worktree (speaks the JSONL driver protocol; see src/adapters/process.ts)',
       );
     }
     const git = new GitWorktreeSpawnAdapter(repo, systemClock);
-    const [cmd, ...cmdArgs] = workerCmd.split(/\s+/);
+    const [cmd, ...cmdArgs] = (workerCmd ?? "true").split(/\s+/);
     const timeoutMs = arg("--execution-timeout-ms");
     const spawner = new ProcessSpawnAdapter(git, () => ({ cmd: cmd!, args: cmdArgs }), {
       ...(timeoutMs ? { executionTimeoutMs: Number(timeoutMs) } : {}),
@@ -184,9 +193,15 @@ switch (command) {
     process.once("SIGINT", () => stop("SIGINT"));
     process.once("SIGTERM", () => stop("SIGTERM"));
     void tracker.recover().then(async () => {
-      const server = new TrackerServer(tracker);
+      const server = new TrackerServer(tracker, {
+        ...(staticDir !== undefined ? { staticDir } : {}),
+        readOnly,
+      });
       const bound = await server.listen(port);
-      console.log(`run-of-show tracker listening on http://127.0.0.1:${bound} (root ${root}, repo ${repo})`);
+      const ui = staticDir ? ` — board UI from ${staticDir}` : "";
+      console.log(
+        `run-of-show tracker listening on http://127.0.0.1:${bound} (root ${root}, repo ${repo})${readOnly ? " [read-only]" : ""}${ui}`,
+      );
     });
     break;
   }

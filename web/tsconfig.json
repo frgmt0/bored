@@ -1,0 +1,16 @@
+{
+  "comment": "Editor-only config for the SPA. The real build is esbuild (web/build.mjs); the root tsc build never sees these files (its include is src/**/*.ts).",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": []
+  },
+  "include": ["src", "build.mjs"]
+}

@@ -62,9 +62,10 @@ src/
   tracker/ticket.ts    the ticket entity: #N/#N.x refs, needs, states (§1.1/§1.5)
   tracker/store.ts     tasks.json — the local, locked, versioned registry
   tracker/tracker.ts   filing, staffing, promote-on-done, state projection
-  server.ts            the HTTP API over the tracker
+  server.ts            the HTTP API over the tracker (+ static SPA + read-only)
   presets.ts           Appendix A: today's lifecycles as specs, plus §8 shapes
   cli.ts               lint/status/journal/events + serve/board/file/nudge/gate/…
+web/                   the board UI — React + Tailwind + shadcn, built by esbuild
 examples/              §7 — the three simulated deployments, runnable
 test/                  150+ tests, unit through end-to-end
 ```
@@ -100,6 +101,41 @@ finishes with a done-signal. Each seat has an enforced execution deadline
 kills its entire detached process group after first making an empty-or-real WIP
 commit. A process that dies silently is alarmed, retried, and parked by the
 engine — never lost.
+
+## The board UI
+
+The same server can serve a single-page board over the tracker — columns by the
+real `TicketState` enum with `#N.x` children nested under their parent, a ticket
+drawer showing the full ticket plus the **journal** (the human narrative) and the
+raw **event log**, and every operator verb (staff, nudge, pause, resume, gate,
+cancel) wired to the HTTP API. The board and the open ticket poll on a short
+interval — a running ticket progresses on screen without a refresh — and polling
+pauses when the tab is hidden.
+
+```bash
+npm run build:web          # esbuild + the Tailwind CLI → web/dist
+                           # (Vite/vitest/Tailwind choke on a "#" in the repo
+                           #  path; esbuild resolves by filesystem path and
+                           #  builds fine — hence the hand-rolled web/build.mjs)
+npx run-of-show serve --repo /path/to/repo --worker "…"   # UI at http://127.0.0.1:7770
+```
+
+React + Tailwind v4 + shadcn/ui primitives, lucide-react icons, one violet
+accent on a neutral zinc base, dark mode from tokens (no raw hex). The build is
+self-contained: `npm run build`, `npm run typecheck` and `npm test` are the
+unchanged `tsc`/vitest pipeline (the SPA lives outside `src/` and never touches
+them).
+
+**Shareable links & read-only mode.** A browser navigating to `/tickets/%2312`
+gets the rendered ticket; the identical path still returns JSON to programmatic
+callers (content negotiation on `Accept`), so a link pasted into chat opens the
+ticket. `serve --read-only` (or `BORED_READONLY=1`) serves the board and ticket
+views but answers every mutating route `403` and hides the action affordances in
+the UI — the surface for a public view behind a tunnel.
+
+To eyeball it without real workers, `tsx scripts/seed-demo.mts` boots a demo
+board across every column; `tsx scripts/shoot.mts` renders the screenshots in
+`docs/screenshots/`.
 
 ## Authoring workflows in JavaScript
 
