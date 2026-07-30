@@ -59,6 +59,9 @@ src/
   adapters/simulated.ts   hand-cranked workers + fake worktrees (tests, simulations)
   adapters/git.ts         real git worktrees, branches and merges
   adapters/process.ts     REAL workers: child processes + the JSONL driver protocol
+  authoring/builder.ts   the fluent flow() builder used by scripts
+  authoring/script.ts    .js/.mjs/.cjs flow scripts (+ .b routing) and hooks
+  authoring/basm.ts      Bored Assembly: .b files assembled to linted specs
   tracker/ticket.ts    the ticket entity: #N/#N.x refs, needs, states (§1.1/§1.5)
   tracker/store.ts     tasks.json — the local, locked, versioned registry
   tracker/tracker.ts   filing, staffing, promote-on-done, state projection
@@ -182,6 +185,48 @@ everything, so scripted flows should set a budget. Hooks are reloaded from
 the stored script path on recovery; hook errors are journalled, never fatal.
 The fluent `flow()` builder is also exported for TypeScript callers.
 
+## Authoring workflows in Bored Assembly (.b)
+
+The third authoring surface is **assembly**: a `.b` file is a line-oriented
+program — labels, mnemonics, `;;` comments — that *assembles* to the same
+linted FlowSpec as JSON and `.mjs` scripts. The full language reference is
+[docs/basm.md](docs/basm.md).
+
+```asm
+;; deploy.b — agents in the first round
+init    deploy
+depends on #1                       ;; cross-ticket needs, filed with the ticket
+
+budget  usd 40
+cast    builder = pi effort=high    ;; named casts, defined before use
+
+split:
+  fanout  into=land
+  arm     builder "own the backend half"
+  arm     builder "own the frontend half"
+
+land:
+  join    all-merge
+  onpass  done
+  onfail  park
+end
+```
+
+```bash
+npx run-of-show lint examples/flows/deploy.b   # assemble + lint
+npx run-of-show asm  examples/flows/deploy.b   # print the compiled JSON spec
+npx run-of-show file --title "ship prefs" --flow-script examples/flows/deploy.b
+```
+
+`--flow-script` routes `.b` files to the assembler: header lines cover
+`entry`, `budget`, `supervise`, `statemap` and `depends on` (which become
+real cross-ticket `needs`); node blocks declare `worker` / `gate` / `fanout`
+/ `join` with `onpass`/`onfail` edges and the same caps as the builder.
+Assembly carries no JavaScript and therefore no hooks — for a scripted
+concierge use `.mjs`. Everything the linter refuses in JSON (unknown edges,
+unbounded cycles, insane budgets) is refused at assembly time, with line
+numbers.
+
 ## Using it as a primitive
 
 ```ts
@@ -272,7 +317,8 @@ Coverage highlights:
 ## CLI
 
 ```
-npx run-of-show lint spec.json [--max-workers 8]
+npx run-of-show lint spec.json|flow.b [--max-workers 8]
+npx run-of-show asm flow.b          # compile a .b program to its JSON spec
 npx run-of-show status  "#42.1" --root ~/.beckett
 npx run-of-show journal "#42.1" --tail 20
 # One clean JSON object per line: ticketRef, runId, timestamp, type,

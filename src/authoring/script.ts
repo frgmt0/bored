@@ -30,9 +30,11 @@
  * the same budgets and caps as everything else, so scripted flows should
  * set a budget.
  */
+import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { mustLint } from "../spec/lint.js";
+import { assembleBasm } from "./basm.js";
 import type { FlowSpec } from "../spec/types.js";
 import * as presets from "../presets.js";
 import { flow, FlowBuilder } from "./builder.js";
@@ -93,6 +95,8 @@ export interface LoadedFlow {
   flow: FlowSpec;
   stateMap?: Record<string, TicketState>;
   hooks?: FlowHooks;
+  /** cross-ticket dependencies declared by the script (`.b` `depends on`) */
+  needs?: string[];
   /** the resolved absolute path, stored on the ticket for recovery */
   scriptPath: string;
 }
@@ -122,6 +126,26 @@ export async function loadFlowScript(
   ticket: FlowScriptContext["ticket"],
 ): Promise<LoadedFlow> {
   const resolved = path.resolve(scriptPath);
+  // Bored Assembly: a `.b` file assembles straight to a linted flow — no
+  // JavaScript, no hooks. `depends on` / `statemap` lines come back as
+  // tracker metadata alongside the spec.
+  if (resolved.endsWith(".b")) {
+    let source: string;
+    try {
+      source = fs.readFileSync(resolved, "utf8");
+    } catch (err) {
+      throw new Error(
+        `flow script ${resolved} failed to load: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+    const program = assembleBasm(source);
+    return {
+      flow: program.flow,
+      ...(program.stateMap !== undefined ? { stateMap: program.stateMap } : {}),
+      ...(program.needs !== undefined ? { needs: program.needs } : {}),
+      scriptPath: resolved,
+    };
+  }
   // cache-bust so edited scripts reload without restarting the tracker
   const url = `${pathToFileURL(resolved).href}?t=${Date.now()}`;
   let module: FlowScriptModule;

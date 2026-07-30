@@ -102,6 +102,11 @@ export class Tracker {
       parsed.stateMap ??= loaded.stateMap;
       parsed.flowScript = loaded.scriptPath;
       scriptHooks = loaded.hooks;
+      // A script may declare cross-ticket dependencies (`.b` `depends on`);
+      // they merge with any explicit needs and validate inside the lock.
+      if (loaded.needs?.length) {
+        parsed.needs = [...new Set([...loaded.needs, ...(parsed.needs ?? [])])];
+      }
     }
     const now = new Date().toISOString();
 

@@ -5,7 +5,8 @@
  * is no longer read-only.
  *
  * local reads:
- *   run-of-show lint <spec.json> [--max-workers N]
+ *   run-of-show lint <spec.json|flow.b> [--max-workers N]
+ *   run-of-show asm <flow.b>          compile a .b program to its JSON spec
  *   run-of-show status <ref> [--root DIR]
  *   run-of-show journal <ref> [--root DIR] [--tail N]
  *   run-of-show events <ref> [--root DIR] [--tail N]
@@ -16,7 +17,7 @@
  * against a server (--api http://127.0.0.1:PORT):
  *   run-of-show board
  *   run-of-show file --title T [--body B] [--criteria C]… [--needs R]…
- *                    [--parent R] [--flow spec.json | --flow-script flow.mjs]
+ *                    [--parent R] [--flow spec.json | --flow-script flow.mjs|flow.b]
  *                    [--no-auto-staff]
  *   run-of-show ticket <ref>
  *   run-of-show staff <ref>
@@ -29,6 +30,7 @@ import * as path from "node:path";
 import * as os from "node:os";
 import { fileURLToPath } from "node:url";
 import { lintFlowSpec } from "./spec/lint.js";
+import { assembleBasm } from "./authoring/basm.js";
 import { maxVisitsOf } from "./spec/types.js";
 import { RunStore } from "./run/store.js";
 import { Tracker } from "./tracker/tracker.js";
@@ -87,10 +89,28 @@ const [command, target] = argv;
 
 switch (command) {
   case "lint": {
-    if (!target) fail("usage: run-of-show lint <spec.json>");
-    const data = JSON.parse(fs.readFileSync(target, "utf8")) as unknown;
+    if (!target) fail("usage: run-of-show lint <spec.json|flow.b>");
     const maxWorkers = arg("--max-workers");
-    const result = lintFlowSpec(data, maxWorkers ? { maxWorkers: Number(maxWorkers) } : {});
+    const lintOpts = maxWorkers ? { maxWorkers: Number(maxWorkers) } : {};
+    // Bored Assembly: assemble (which lints) instead of parsing JSON.
+    if (target.endsWith(".b")) {
+      try {
+        const program = assembleBasm(fs.readFileSync(target, "utf8"), lintOpts);
+        const meta = [
+          program.needs?.length ? `needs ${program.needs.join(", ")}` : null,
+          program.stateMap ? `statemap ${Object.keys(program.stateMap).length}` : null,
+        ].filter(Boolean);
+        console.log(
+          `OK — ${Object.keys(program.flow.nodes).length} nodes, entry "${program.flow.entry}"${meta.length ? ` (${meta.join(" · ")})` : ""}`,
+        );
+        process.exit(0);
+      } catch (err) {
+        console.error(`ERROR ${err instanceof Error ? err.message : String(err)}`);
+        process.exit(1);
+      }
+    }
+    const data = JSON.parse(fs.readFileSync(target, "utf8")) as unknown;
+    const result = lintFlowSpec(data, lintOpts);
     if (result.ok) {
       console.log(`OK — ${Object.keys(result.spec!.nodes).length} nodes, entry "${result.spec!.entry}"`);
       if (result.requiresConfirm) console.log("note: a seat requires the confirm-before-cast handshake");
@@ -100,6 +120,17 @@ switch (command) {
       console.error(`ERROR [${issue.code}]${issue.node ? ` at ${issue.node}` : ""}: ${issue.message}`);
     }
     process.exit(1);
+  }
+  case "asm": {
+    if (!target) fail("usage: run-of-show asm <flow.b>");
+    try {
+      const program = assembleBasm(fs.readFileSync(target, "utf8"));
+      console.log(JSON.stringify(program.flow, null, 2));
+    } catch (err) {
+      console.error(`ERROR ${err instanceof Error ? err.message : String(err)}`);
+      process.exit(1);
+    }
+    break;
   }
   case "status": {
     if (!target) fail("usage: run-of-show status <ref>");
@@ -286,6 +317,6 @@ switch (command) {
   }
   default:
     fail(
-      "usage: run-of-show <lint|status|journal|events|serve|board|file|ticket|staff|nudge|gate|pause|resume|cancel> ...",
+      "usage: run-of-show <lint|asm|status|journal|events|serve|board|file|ticket|staff|nudge|gate|pause|resume|cancel> ...",
     );
 }

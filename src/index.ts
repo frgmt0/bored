@@ -40,5 +40,8 @@ export * from "./server.js";
 export * from "./authoring/builder.js";
 export * from "./authoring/script.js";
 
+// Bored Assembly: .b files assembled to linted flow specs
+export * from "./authoring/basm.js";
+
 // Appendix A + §8 presets
 export * as presets from "./presets.js";
