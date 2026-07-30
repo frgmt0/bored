@@ -312,7 +312,7 @@ describe("the assembler — refusals, all line-numbered", () => {
       /line 1: entry "ghost" is not a label/,
     );
     expect(bad("statemap ghost = todo\na:\n  worker pi\n  onpass done\n")).toThrow(
-      /statemap references unknown label "ghost"/,
+      /line 1: statemap references unknown label "ghost"/,
     );
     expect(bad("init x\na:\n  worker pi\n  onpass done\n")).toThrow(/never closed/);
     expect(bad("a:\n  worker pi\n  onpass done\nend\nbudget usd 5\n")).toThrow(
