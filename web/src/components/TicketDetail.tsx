@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -320,13 +320,35 @@ function JournalPane({ ticketRef, staffed }: { ticketRef: string; staffed: boole
 
   return (
     <ScrollArea className="h-full">
-      <ol className="mx-auto max-w-prose space-y-3 px-6 py-5">
-        {lines.map((line, i) => (
-          <li key={i} className="flex gap-3">
-            <span className="mt-2 size-1.5 shrink-0 rounded-full bg-border" aria-hidden />
-            <p className="text-[0.95rem] leading-relaxed text-foreground/90">{line}</p>
-          </li>
-        ))}
+      {/* the journal reads as a timeline: one rail, a node per entry */}
+      <ol className="mx-6 my-5 max-w-prose space-y-4 border-l border-border/80 pl-5">
+        {lines.map((line, i) => {
+          // lines arrive as "<iso-ts> <text>" — split the stamp out as metadata
+          const m = /^(\S+T\S+Z?)\s+(.*)$/.exec(line);
+          return (
+            <li
+              key={i}
+              className="relative animate-card-in"
+              style={{ "--i": Math.min(i, 12) } as CSSProperties}
+            >
+              <span
+                className="absolute -left-[26px] top-1 size-2 rounded-full border-2 border-background bg-primary/50"
+                aria-hidden
+              />
+              {m && (
+                <span className="mb-0.5 block font-mono text-[11px] tabular-nums text-muted-foreground/80">
+                  {new Date(m[1]!).toLocaleString([], {
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              )}
+              <p className="text-[0.95rem] leading-relaxed text-foreground/90">{m ? m[2] : line}</p>
+            </li>
+          );
+        })}
         <div ref={endRef} />
       </ol>
     </ScrollArea>
@@ -345,7 +367,10 @@ function EventsPane({ ticketRef, staffed }: { ticketRef: string; staffed: boolea
     <ScrollArea className="h-full">
       <ul className="divide-y divide-border/70 px-2 py-2">
         {rows.map((ev) => (
-          <li key={ev.seq} className="flex items-start gap-3 px-4 py-2.5 font-mono text-xs">
+          <li
+            key={ev.seq}
+            className="flex items-start gap-3 rounded-md px-4 py-2.5 font-mono text-xs transition-colors hover:bg-muted/50"
+          >
             <span className="w-8 shrink-0 tabular-nums text-muted-foreground">{ev.seq}</span>
             <span className="w-16 shrink-0 tabular-nums text-muted-foreground/80">
               {new Date(ev.timestamp).toLocaleTimeString([], {

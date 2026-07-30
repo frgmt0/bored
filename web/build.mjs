@@ -28,6 +28,19 @@ fs.mkdirSync(dist, { recursive: true });
 fs.copyFileSync(path.join(here, "index.html"), path.join(dist, "index.html"));
 fs.copyFileSync(path.join(here, "favicon.svg"), path.join(dist, "favicon.svg"));
 
+// Self-hosted variable fonts (Geist + Geist Mono, latin only) — copied out of
+// the @fontsource-variable packages so the board renders with its own
+// typography offline. Referenced by @font-face in styles.css at /fonts/.
+const fontsDir = path.join(dist, "fonts");
+fs.mkdirSync(fontsDir, { recursive: true });
+for (const [pkg, file] of [
+  ["@fontsource-variable/geist", "geist-latin-wght-normal.woff2"],
+  ["@fontsource-variable/geist-mono", "geist-mono-latin-wght-normal.woff2"],
+]) {
+  const src = path.join(path.dirname(require.resolve(`${pkg}/package.json`)), "files", file);
+  fs.copyFileSync(src, path.join(fontsDir, file));
+}
+
 const tailwind = () =>
   execFileSync(
     process.execPath,

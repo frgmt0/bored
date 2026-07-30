@@ -55,23 +55,23 @@ export function App() {
             <BrandMark />
             <div className="leading-tight">
               <div className="flex items-center gap-2">
-                <span className="text-base font-semibold tracking-tight">bored</span>
+                <span className="text-base font-semibold tracking-tighter">bored</span>
                 {readOnly && (
                   <Badge variant="outline" className="gap-1">
                     <Eye className="size-3" /> read-only
                   </Badge>
                 )}
               </div>
-              <span className="hidden text-xs text-muted-foreground sm:block">
-                bored tracker
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80 sm:block">
+                run · watch · verify
               </span>
             </div>
           </a>
 
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+            <div className="hidden items-center gap-2 rounded-full border border-border/70 bg-muted/50 px-3 py-1 font-mono text-[11px] tabular-nums text-muted-foreground sm:flex">
               <LiveDot active={running > 0} />
-              <span className="tabular-nums">
+              <span>
                 {running} running · {tickets.length} tickets
               </span>
             </div>
@@ -103,8 +103,21 @@ export function App() {
         ) : !board.ready ? (
           <BoardSkeleton />
         ) : tickets.length === 0 ? (
-          <div className="mx-auto mt-16 max-w-sm text-center text-sm text-muted-foreground">
-            No tickets on the board yet.
+          <div className="mx-auto mt-24 flex max-w-xs flex-col items-center gap-4 text-center">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <span className="flex items-end gap-1" aria-hidden>
+                <span className="h-5 w-1.5 rounded-sm bg-current" />
+                <span className="h-3.5 w-1.5 rounded-sm bg-current opacity-80" />
+                <span className="h-2 w-1.5 rounded-sm bg-current opacity-60" />
+              </span>
+            </span>
+            <div>
+              <p className="text-sm font-medium text-foreground">Nothing on the board</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                File a ticket with <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">bored file --title "…"</code>{" "}
+                and it lands here.
+              </p>
+            </div>
           </div>
         ) : (
           <Board tickets={tickets} activeRef={openRef} onOpen={open} />
@@ -118,7 +131,7 @@ export function App() {
 
 function BrandMark() {
   return (
-    <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+    <span className="flex size-8 items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--color-primary),color-mix(in_oklch,var(--color-primary)_72%,var(--color-foreground)))] text-primary-foreground shadow-sm">
       <span className="flex items-end gap-0.5" aria-hidden>
         <span className="h-3.5 w-1 rounded-sm bg-current" />
         <span className="h-2.5 w-1 rounded-sm bg-current opacity-80" />

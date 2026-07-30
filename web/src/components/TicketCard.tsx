@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { CircleDot, Circle, GitBranch, Ban } from "lucide-react";
 import type { Ticket } from "../lib/types";
 import { unmetNeeds } from "../lib/board";
@@ -12,10 +13,12 @@ interface Props {
   byRef: Map<string, Ticket>;
   active: boolean;
   nested?: boolean;
+  /** stagger position for the entrance cascade */
+  index?: number;
   onOpen: (ref: string) => void;
 }
 
-export function TicketCard({ ticket, byRef, active, nested, onOpen }: Props) {
+export function TicketCard({ ticket, byRef, active, nested, index = 0, onOpen }: Props) {
   const meta = STATE_META[ticket.state];
   const blocked = unmetNeeds(ticket, byRef);
   const isBlocked = blocked.length > 0;
@@ -26,9 +29,13 @@ export function TicketCard({ ticket, byRef, active, nested, onOpen }: Props) {
       type="button"
       onClick={() => onOpen(ticket.ref)}
       aria-label={`Open ticket ${ticket.ref}: ${ticket.title}`}
+      style={{ "--i": index } as CSSProperties}
       className={cn(
-        "group w-full rounded-lg border bg-card p-3 text-left shadow-sm transition-all",
-        "hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "group w-full animate-card-in rounded-lg border bg-card p-3 text-left shadow-sm",
+        "[animation-delay:calc(var(--i,0)*40ms)]",
+        "transition-[border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md active:translate-y-0 active:scale-[0.99] active:shadow-sm",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active ? "border-primary ring-1 ring-primary/40" : "border-border",
         nested && "bg-card/60",
       )}

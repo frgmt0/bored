@@ -123,11 +123,14 @@ npm run build:web          # esbuild + the Tailwind CLI → web/dist
 npx bored serve --repo /path/to/repo --worker "…"   # UI at http://127.0.0.1:7770
 ```
 
-React + Tailwind v4 + shadcn/ui primitives, lucide-react icons, one violet
-accent on a neutral zinc base, dark mode from tokens (no raw hex). The build is
-self-contained: `npm run build`, `npm run typecheck` and `npm test` are the
-unchanged `tsc`/vitest pipeline (the SPA lives outside `src/` and never touches
-them).
+React + Tailwind v4 + shadcn/ui primitives, lucide-react icons, self-hosted
+Geist/Geist Mono variable fonts, one deep-iris accent on a neutral zinc base,
+dark-first theming from tokens (no raw hex). Columns sit in soft lanes over a
+faint dot-grid canvas; motion is CSS-only and transform/opacity-scoped —
+staggered card entrances, shimmer skeletons, a timeline journal — with
+`prefers-reduced-motion` honoured. The build is self-contained: `npm run
+build`, `npm run typecheck` and `npm test` are the unchanged `tsc`/vitest
+pipeline (the SPA lives outside `src/` and never touches them).
 
 **Shareable links & read-only mode.** A browser navigating to `/tickets/%2312`
 gets the rendered ticket; the identical path still returns JSON to programmatic

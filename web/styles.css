@@ -5,10 +5,29 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Self-hosted variable fonts, copied into dist/fonts by build.mjs. The board
+ * is a technical surface: Geist for UI, Geist Mono for refs, casts, events.
+ */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
  * The design language: confident minimalism on a neutral zinc base with a
- * single violet accent. Every colour is a token in oklch — no raw hex lives
- * in a component. Status hues are deliberately desaturated so the accent
- * stays the one thing that reads as "colour".
+ * single deep-iris accent. Every colour is a token in oklch — no raw hex
+ * lives in a component. Status hues are deliberately desaturated so the
+ * accent stays the one thing that reads as "colour".
  */
 :root {
   --radius: 0.7rem;
@@ -21,9 +40,9 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.006 285.9);
 
-  /* the one accent */
-  --primary: oklch(0.55 0.2 285);
-  --primary-foreground: oklch(0.985 0 0);
+  /* the one accent — a deep iris, pushed blue enough to dodge default violet */
+  --primary: oklch(0.5 0.19 272);
+  --primary-foreground: oklch(0.97 0.01 272);
 
   --secondary: oklch(0.967 0.001 286.4);
   --secondary-foreground: oklch(0.27 0.006 286);
@@ -44,7 +63,10 @@
 
   --border: oklch(0.92 0.004 286.3);
   --input: oklch(0.92 0.004 286.3);
-  --ring: oklch(0.55 0.2 285);
+  --ring: oklch(0.5 0.19 272);
+
+  /* blueprint dot grid on the page backdrop */
+  --grid-dot: oklch(0.21 0.006 285.9 / 5.5%);
 }
 
 .dark {
@@ -56,8 +78,8 @@
   --popover: oklch(0.205 0.005 285.9);
   --popover-foreground: oklch(0.967 0.001 286.4);
 
-  --primary: oklch(0.7 0.16 288);
-  --primary-foreground: oklch(0.18 0.02 285);
+  --primary: oklch(0.72 0.14 275);
+  --primary-foreground: oklch(0.17 0.02 275);
 
   --secondary: oklch(0.27 0.006 286);
   --secondary-foreground: oklch(0.967 0.001 286.4);
@@ -78,7 +100,9 @@
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.7 0.16 288);
+  --ring: oklch(0.72 0.14 275);
+
+  --grid-dot: oklch(1 0 0 / 4.5%);
 }
 
 @theme inline {
@@ -112,9 +136,34 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
   --font-mono:
-    ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas,
+    monospace;
+
+  /* motion — transform/opacity only, premium ease, staggered by --i */
+  --animate-card-in: card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-shimmer: shimmer 1.7s linear infinite;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 @layer base {
@@ -127,10 +176,20 @@
   body {
     margin: 0;
     background-color: var(--color-background);
+    /* the faint ops-console dot grid — lives on the canvas itself, so it
+       never costs a repaint on scroll */
+    background-image: radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0);
+    background-size: 24px 24px;
+    background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+  /* quiet, thin scrollbars — the board scrolls horizontally all day */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--color-foreground) 18%, transparent) transparent;
   }
   /* One consistent, visible focus ring everywhere. */
   :focus-visible {
@@ -139,5 +198,15 @@
   }
   ::selection {
     background: color-mix(in oklch, var(--color-primary) 30%, transparent);
+  }
+  /* motion is decorative; honour users who opt out */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
