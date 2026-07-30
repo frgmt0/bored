@@ -39,7 +39,7 @@ function makeRepo(): string {
 }
 
 /**
- * A minimal real worker: reads BECKETT_MANIFEST, proves where it is via
+ * A minimal real worker: reads BORED_MANIFEST, proves where it is via
  * git, writes a file, commits, and signals done. Behaviour switches on
  * WORKER_MODE so the failure paths use the same binary.
  */
@@ -48,7 +48,7 @@ const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
 const emit = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
-const manifest = JSON.parse(fs.readFileSync(process.env.BECKETT_MANIFEST, "utf8"));
+const manifest = JSON.parse(fs.readFileSync(process.env.BORED_MANIFEST, "utf8"));
 const mode = process.env.WORKER_MODE || "complete";
 
 emit({ kind: "session_started" });
@@ -169,8 +169,8 @@ describe("ProcessSpawnAdapter — a real child process runs the work", () => {
     expect(fs.readFileSync(path.join(worktree, "output.txt"), "utf8")).toContain("#p1");
     expect(git(worktree, "log", "--format=%s", "-1")).toBe("worker output");
     // the manifest + brief were really written for the worker
-    expect(fs.existsSync(path.join(worktree, ".beckett", "stage-manifest.json"))).toBe(true);
-    const brief = fs.readFileSync(path.join(worktree, ".beckett", "brief.md"), "utf8");
+    expect(fs.existsSync(path.join(worktree, ".bored", "stage-manifest.json"))).toBe(true);
+    const brief = fs.readFileSync(path.join(worktree, ".bored", "brief.md"), "utf8");
     expect(brief).toContain("write output.txt");
     expect(brief).toContain("output.txt exists");
   });

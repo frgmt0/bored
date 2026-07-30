@@ -83,10 +83,10 @@ describe("git worktrees", () => {
       },
     }, { body: "b" });
     const seat = rig.adapter.seat("implement");
-    expect(seat.request.branch).toBe("beckett/task-101");
+    expect(seat.request.branch).toBe("bored/task-101");
     expect(fs.existsSync(seat.request.worktree)).toBe(true);
     expect(git(seat.request.worktree, "rev-parse", "--abbrev-ref", "HEAD")).toBe(
-      "beckett/task-101",
+      "bored/task-101",
     );
     expect(seat.request.baseSha).toBe(git(rig.repo, "rev-parse", "HEAD"));
     // the honest readiness handshake verifies against the real repo state
@@ -116,8 +116,8 @@ describe("fan-out and rejoin on real branches (Fig 6)", () => {
     const arm1 = rig.adapter.seat("fan", { arm: 1 });
     // both forked from the same base F0
     expect(arm0.request.baseSha).toBe(arm1.request.baseSha);
-    expect(arm0.request.branch).toBe("beckett/task-103.arm-0");
-    expect(arm1.request.branch).toBe("beckett/task-103.arm-1");
+    expect(arm0.request.branch).toBe("bored/task-103.arm-0");
+    expect(arm1.request.branch).toBe("bored/task-103.arm-1");
 
     await arm0.ready();
     await arm1.ready();
@@ -134,10 +134,10 @@ describe("fan-out and rejoin on real branches (Fig 6)", () => {
     expect(fs.existsSync(path.join(taskTree, "src/api.ts"))).toBe(true);
     expect(fs.existsSync(path.join(taskTree, "src/ui.ts"))).toBe(true);
     const log = git(taskTree, "log", "--format=%s");
-    expect(log).toContain("merge beckett/task-103.arm-0");
-    expect(log).toContain("merge beckett/task-103.arm-1");
-    const arm0MergeIdx = log.indexOf("merge beckett/task-103.arm-1"); // newest first
-    const arm1MergeIdx = log.indexOf("merge beckett/task-103.arm-0");
+    expect(log).toContain("merge bored/task-103.arm-0");
+    expect(log).toContain("merge bored/task-103.arm-1");
+    const arm0MergeIdx = log.indexOf("merge bored/task-103.arm-1"); // newest first
+    const arm1MergeIdx = log.indexOf("merge bored/task-103.arm-0");
     expect(arm0MergeIdx).toBeLessThan(arm1MergeIdx); // arm 0 merged before arm 1
   });
 

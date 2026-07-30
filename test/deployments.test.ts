@@ -53,8 +53,8 @@ describe("§7.2 the fan-out feature", () => {
     const armJoins = report.events.filter((e) => e.type === "arm_joined");
     expect(armJoins.map((e) => (e as { arm: number }).arm)).toEqual([1, 0]);
     expect(report.rig.merger.merges.map((m) => m.branch)).toEqual([
-      "beckett/task-OPS-158.arm-0",
-      "beckett/task-OPS-158.arm-1",
+      "bored/task-OPS-158.arm-0",
+      "bored/task-OPS-158.arm-1",
     ]);
     const join = report.events.find((e) => e.type === "join_resolved");
     expect(join).toMatchObject({ strategy: "all-merge", outcome: "pass", mergeOrder: [0, 1] });

@@ -63,7 +63,7 @@ export function App() {
                 )}
               </div>
               <span className="hidden text-xs text-muted-foreground sm:block">
-                run-of-show tracker
+                bored tracker
               </span>
             </div>
           </a>

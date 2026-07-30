@@ -5,25 +5,25 @@
  * is no longer read-only.
  *
  * local reads:
- *   run-of-show lint <spec.json|flow.b> [--max-workers N]
- *   run-of-show asm <flow.b>          compile a .b program to its JSON spec
- *   run-of-show status <ref> [--root DIR]
- *   run-of-show journal <ref> [--root DIR] [--tail N]
- *   run-of-show events <ref> [--root DIR] [--tail N]
+ *   bored lint <spec.json|flow.b> [--max-workers N]
+ *   bored asm <flow.b>          compile a .b program to its JSON spec
+ *   bored status <ref> [--root DIR]
+ *   bored journal <ref> [--root DIR] [--tail N]
+ *   bored events <ref> [--root DIR] [--tail N]
  *
  * the server:
- *   run-of-show serve [--root DIR] [--repo DIR] [--port N] [--worker "cmd arg…"]
+ *   bored serve [--root DIR] [--repo DIR] [--port N] [--worker "cmd arg…"]
  *
- * against a server (--api http://127.0.0.1:PORT):
- *   run-of-show board
- *   run-of-show file --title T [--body B] [--criteria C]… [--needs R]…
+ * against a server (--api http://127.0.0.1:PORT, or BORED_API):
+ *   bored board
+ *   bored file --title T [--body B] [--criteria C]… [--needs R]…
  *                    [--parent R] [--flow spec.json | --flow-script flow.mjs|flow.b]
  *                    [--no-auto-staff]
- *   run-of-show ticket <ref>
- *   run-of-show staff <ref>
- *   run-of-show nudge <ref> "text" [--node N]
- *   run-of-show gate <ref> --node N --verdict pass|fail [--note T]
- *   run-of-show pause <ref> | resume <ref> [--extra-visits N] | cancel <ref> [--reason T]
+ *   bored ticket <ref>
+ *   bored staff <ref>
+ *   bored nudge <ref> "text" [--node N]
+ *   bored gate <ref> --node N --verdict pass|fail [--note T]
+ *   bored pause <ref> | resume <ref> [--extra-visits N] | cancel <ref> [--reason T]
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -59,11 +59,27 @@ function has(flag: string): boolean {
 }
 
 function rootDir(): string {
-  return arg("--root") ?? path.join(os.homedir(), ".beckett");
+  const explicit = arg("--root");
+  if (explicit) return explicit;
+  const current = path.join(os.homedir(), ".bored");
+  const legacy = path.join(os.homedir(), ".beckett"); // pre-rename default root
+  // Keep serving an existing legacy root until it is moved: rename it with
+  //   mv ~/.beckett ~/.bored
+  if (!fs.existsSync(current) && fs.existsSync(legacy)) {
+    console.error(`note: using legacy root ${legacy} — rename it to ${current} when convenient`);
+    return legacy;
+  }
+  return current;
 }
 
 function apiBase(): string {
-  return arg("--api") ?? process.env["RUN_OF_SHOW_API"] ?? "http://127.0.0.1:7770";
+  // BORED_API wins; RUN_OF_SHOW_API is the pre-rename name, still honoured.
+  return (
+    arg("--api") ??
+    process.env["BORED_API"] ??
+    process.env["RUN_OF_SHOW_API"] ??
+    "http://127.0.0.1:7770"
+  );
 }
 
 function fail(msg: string): never {
@@ -89,7 +105,7 @@ const [command, target] = argv;
 
 switch (command) {
   case "lint": {
-    if (!target) fail("usage: run-of-show lint <spec.json|flow.b>");
+    if (!target) fail("usage: bored lint <spec.json|flow.b>");
     const maxWorkers = arg("--max-workers");
     const lintOpts = maxWorkers ? { maxWorkers: Number(maxWorkers) } : {};
     // Bored Assembly: assemble (which lints) instead of parsing JSON.
@@ -122,7 +138,7 @@ switch (command) {
     process.exit(1);
   }
   case "asm": {
-    if (!target) fail("usage: run-of-show asm <flow.b>");
+    if (!target) fail("usage: bored asm <flow.b>");
     try {
       const program = assembleBasm(fs.readFileSync(target, "utf8"));
       console.log(JSON.stringify(program.flow, null, 2));
@@ -133,7 +149,7 @@ switch (command) {
     break;
   }
   case "status": {
-    if (!target) fail("usage: run-of-show status <ref>");
+    if (!target) fail("usage: bored status <ref>");
     const store = new RunStore(rootDir());
     if (!store.exists(target)) fail(`no run "${target}" under ${rootDir()}`);
     const run = store.fold(target);
@@ -166,7 +182,7 @@ switch (command) {
     break;
   }
   case "journal": {
-    if (!target) fail("usage: run-of-show journal <ref>");
+    if (!target) fail("usage: bored journal <ref>");
     const store = new RunStore(rootDir());
     const lines = store.readJournal(target);
     const tail = Number(arg("--tail") ?? lines.length);
@@ -174,7 +190,7 @@ switch (command) {
     break;
   }
   case "events": {
-    if (!target) fail("usage: run-of-show events <ref>");
+    if (!target) fail("usage: bored events <ref>");
     const store = new RunStore(rootDir());
     const events = store.readEvents(target);
     const tail = Number(arg("--tail") ?? events.length);
@@ -231,7 +247,7 @@ switch (command) {
       const bound = await server.listen(port);
       const ui = staticDir ? ` — board UI from ${staticDir}` : "";
       console.log(
-        `run-of-show tracker listening on http://127.0.0.1:${bound} (root ${root}, repo ${repo})${readOnly ? " [read-only]" : ""}${ui}`,
+        `bored tracker listening on http://127.0.0.1:${bound} (root ${root}, repo ${repo})${readOnly ? " [read-only]" : ""}${ui}`,
       );
     });
     break;
@@ -249,7 +265,7 @@ switch (command) {
   }
   case "file": {
     const title = arg("--title");
-    if (!title) fail("usage: run-of-show file --title T [--body B] [--criteria C]… [--needs R]…");
+    if (!title) fail("usage: bored file --title T [--body B] [--criteria C]… [--needs R]…");
     const flowFile = arg("--flow");
     void api("POST", "/tickets", {
       title,
@@ -267,18 +283,18 @@ switch (command) {
     break;
   }
   case "ticket": {
-    if (!target) fail("usage: run-of-show ticket <ref>");
+    if (!target) fail("usage: bored ticket <ref>");
     void api("GET", refPath(target)).then((d) => console.log(JSON.stringify(d, null, 2)));
     break;
   }
   case "staff": {
-    if (!target) fail("usage: run-of-show staff <ref>");
+    if (!target) fail("usage: bored staff <ref>");
     void api("POST", refPath(target, "staff")).then((d) => console.log(JSON.stringify(d, null, 2)));
     break;
   }
   case "nudge": {
     const text = argv[2];
-    if (!target || !text) fail('usage: run-of-show nudge <ref> "text" [--node N] [--interrupt]');
+    if (!target || !text) fail('usage: bored nudge <ref> "text" [--node N] [--interrupt]');
     void api("POST", refPath(target, "nudge"), {
       text,
       ...(arg("--node") !== undefined ? { node: arg("--node") } : {}),
@@ -289,7 +305,7 @@ switch (command) {
   case "gate": {
     const node = arg("--node");
     const verdict = arg("--verdict");
-    if (!target || !node || !verdict) fail("usage: run-of-show gate <ref> --node N --verdict pass|fail");
+    if (!target || !node || !verdict) fail("usage: bored gate <ref> --node N --verdict pass|fail");
     void api("POST", refPath(target, "gate"), {
       node,
       verdict,
@@ -299,14 +315,14 @@ switch (command) {
   }
   case "pause":
   case "cancel": {
-    if (!target) fail(`usage: run-of-show ${command} <ref>`);
+    if (!target) fail(`usage: bored ${command} <ref>`);
     void api("POST", refPath(target, command), {
       ...(arg("--reason") !== undefined ? { reason: arg("--reason") } : {}),
     }).then((d) => console.log(JSON.stringify(d, null, 2)));
     break;
   }
   case "resume": {
-    if (!target) fail("usage: run-of-show resume <ref> [--extra-visits N] [--extra-usd N]");
+    if (!target) fail("usage: bored resume <ref> [--extra-visits N] [--extra-usd N]");
     const grant: Record<string, number> = {};
     if (arg("--extra-visits")) grant["extraVisits"] = Number(arg("--extra-visits"));
     if (arg("--extra-usd")) grant["extraUsd"] = Number(arg("--extra-usd"));
@@ -317,6 +333,6 @@ switch (command) {
   }
   default:
     fail(
-      "usage: run-of-show <lint|asm|status|journal|events|serve|board|file|ticket|staff|nudge|gate|pause|resume|cancel> ...",
+      "usage: bored <lint|asm|status|journal|events|serve|board|file|ticket|staff|nudge|gate|pause|resume|cancel> ...",
     );
 }

@@ -24,7 +24,7 @@ export function makeRig(opts: Partial<StageManagerOptions> = {}): Rig {
   const adapter = new SimulatedSpawnAdapter(clock);
   const merger = new SimulatedMergeProvider();
   const sink = new CollectingSink();
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "run-of-show-test-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bored-test-"));
   const engine = new StageManager(root, adapter, merger, sink, {
     clock,
     ownerDM: "dm:owner",

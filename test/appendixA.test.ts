@@ -134,7 +134,7 @@ describe("INT design flow (design → design_review → in_progress → …)", (
   });
 });
 
-describe("compileFromCast — a filing with no beckett-flow block never breaks (§3.2)", () => {
+describe("compileFromCast — a filing with no flow block never breaks (§3.2)", () => {
   it("low/medium effort compiles to the self tier (one pass)", () => {
     for (const effort of ["low", "medium"] as const) {
       const spec = presets.compileFromCast({ harness: "pi", effort });

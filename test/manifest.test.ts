@@ -17,7 +17,7 @@ const body = () => ({
   visit: 1,
   attempt: 1,
   worktree: "/w",
-  branch: "beckett/task-m1",
+  branch: "bored/task-m1",
   baseSha: "f0f0f0",
   flow: { entry: "implement", position: "implement", onPass: "done", onFail: "park" },
   budget: { remainingUsd: 10 },
@@ -54,7 +54,7 @@ describe("verifyReadiness", () => {
     expect(
       verifyReadiness(manifest, {
         manifestHash: manifest.manifestHash,
-        observedBranch: "beckett/task-m1",
+        observedBranch: "bored/task-m1",
         observedSha: "f0f0f0",
       }),
     ).toEqual({ ok: true });
@@ -62,7 +62,7 @@ describe("verifyReadiness", () => {
   it("rejects hash, branch and sha mismatches, naming expected vs observed", () => {
     const wrongHash = verifyReadiness(manifest, {
       manifestHash: "deadbeef",
-      observedBranch: "beckett/task-m1",
+      observedBranch: "bored/task-m1",
       observedSha: "f0f0f0",
     });
     expect(wrongHash).toMatchObject({ ok: false, mismatch: "manifest_hash" });
@@ -74,12 +74,12 @@ describe("verifyReadiness", () => {
     expect(wrongBranch).toMatchObject({
       ok: false,
       mismatch: "branch",
-      expected: "beckett/task-m1",
+      expected: "bored/task-m1",
       observed: "main",
     });
     const wrongSha = verifyReadiness(manifest, {
       manifestHash: manifest.manifestHash,
-      observedBranch: "beckett/task-m1",
+      observedBranch: "bored/task-m1",
       observedSha: "111111",
     });
     expect(wrongSha).toMatchObject({ ok: false, mismatch: "base_sha" });
@@ -151,7 +151,7 @@ describe("the handshake in the engine", () => {
     await rig.engine.open("#m5", presets.onePass(), { body: "b" });
     const seat = rig.adapter.seat("implement", { attempt: 1 });
     await seat.refuse("worktree has uncommitted changes I don't recognise", {
-      branch: "beckett/task-m5",
+      branch: "bored/task-m5",
     });
     const refused = rig.engine.store.readEvents("#m5").find((e) => e.type === "worker_refused");
     expect((refused as { observed: { reason?: string } }).observed.reason).toContain(

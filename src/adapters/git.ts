@@ -50,11 +50,11 @@ export class GitWorktreeSpawnAdapter {
   }
 
   taskBranch(ref: string): string {
-    return `beckett/task-${refToSlug(ref)}`;
+    return `bored/task-${refToSlug(ref)}`;
   }
 
   worktreesDir(): string {
-    return path.join(this.repoRoot, ".beckett", "worktrees");
+    return path.join(this.repoRoot, ".bored", "worktrees");
   }
 
   taskWorktree(ref: string): string {
@@ -76,9 +76,9 @@ export class GitWorktreeSpawnAdapter {
 
   /**
    * Allocate (or reuse) the worktree for a seat identity. The task seat
-   * lives at .beckett/worktrees/<slug> on beckett/task-<slug>; each fanout
-   * arm gets .beckett/worktrees/<slug>/../<slug>-arm-N on
-   * beckett/task-<slug>/arm-N, forked from the captured base (§5.4).
+   * lives at .bored/worktrees/<slug> on bored/task-<slug>; each fanout
+   * arm gets .bored/worktrees/<slug>/../<slug>-arm-N on
+   * bored/task-<slug>/arm-N, forked from the captured base (§5.4).
    */
   provision(id: {
     ref: string;
@@ -101,7 +101,7 @@ export class GitWorktreeSpawnAdapter {
     }
     // NB: "<task>/arm-N" would collide with the task branch in git's ref
     // hierarchy (a ref cannot be both a name and a directory), so arms use
-    // a dot separator: beckett/task-42.1.arm-2.
+    // a dot separator: bored/task-42.1.arm-2.
     const armBranch = `${taskBranch}.arm-${id.arm}`;
     const armTree = path.join(this.worktreesDir(), `${slug}-arm-${id.arm}`);
     if (!this.branchExists(armBranch)) {

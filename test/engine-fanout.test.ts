@@ -78,8 +78,8 @@ describe("all-merge", () => {
     expect(run.joins["join"]?.resolved).toBe("pass");
     // merged in declared arm order 0 then 1, regardless of finish order
     expect(rig.merger.merges.map((m) => m.branch)).toEqual([
-      "beckett/task-f3.arm-0",
-      "beckett/task-f3.arm-1",
+      "bored/task-f3.arm-0",
+      "bored/task-f3.arm-1",
     ]);
     const events = rig.engine.store.readEvents("#f3");
     const mergeNotes = events
@@ -118,7 +118,7 @@ describe("all-merge", () => {
   it("the half-merged join: a conflict parks with the conflicting arm named and the branch at the last clean merge", async () => {
     const rig = makeRig();
     await rig.engine.open("#f5", fanoutSpec({ kind: "join", strategy: "all-merge" }), { body: "b" });
-    rig.merger.failOn("beckett/task-f5.arm-1");
+    rig.merger.failOn("bored/task-f5.arm-1");
     for (const arm of [0, 1]) {
       const seat = rig.adapter.seat("fan", { arm });
       await seat.ready();
@@ -129,7 +129,7 @@ describe("all-merge", () => {
     expect(run.parked?.reason).toBe("join_conflict");
     expect(run.parked?.detail).toContain("arm 1");
     // arm 0 merged cleanly and stays merged — nothing force-pushed
-    expect(rig.merger.merges.map((m) => m.branch)).toEqual(["beckett/task-f5.arm-0"]);
+    expect(rig.merger.merges.map((m) => m.branch)).toEqual(["bored/task-f5.arm-0"]);
     const resolved = rig.engine.store.readEvents("#f5").find((e) => e.type === "join_resolved");
     expect(resolved).toMatchObject({ outcome: "fail", mergeOrder: [0] });
   });
@@ -147,7 +147,7 @@ describe("first", () => {
     expect(arm0.aborted?.reason).toContain("finished first");
     const resolved = rig.engine.store.readEvents("#f6").find((e) => e.type === "join_resolved");
     expect(resolved).toMatchObject({ strategy: "first", outcome: "pass", winner: 1 });
-    expect(rig.merger.merges.map((m) => m.branch)).toEqual(["beckett/task-f6.arm-1"]);
+    expect(rig.merger.merges.map((m) => m.branch)).toEqual(["bored/task-f6.arm-1"]);
     expect(rig.engine.status("#f6").status).toBe("running"); // moved on to wrap
   });
 
@@ -220,7 +220,7 @@ describe("judge", () => {
     await judge.complete({ data: { winner: 1 }, summary: "candidate 1 is cleaner" });
     const resolved = rig.engine.store.readEvents("#f10").find((e) => e.type === "join_resolved");
     expect(resolved).toMatchObject({ strategy: "judge", outcome: "pass", winner: 1 });
-    expect(rig.merger.merges.map((m) => m.branch)).toEqual(["beckett/task-f10.arm-1"]);
+    expect(rig.merger.merges.map((m) => m.branch)).toEqual(["bored/task-f10.arm-1"]);
   });
 
   it("a judge that names no winner (synthesis request) takes onFail", async () => {

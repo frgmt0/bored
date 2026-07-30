@@ -1,6 +1,6 @@
 # loom-desk managed-service runbook
 
-`bored` runs as a **systemd user service** owned by `beckett`. It exposes its
+`bored` runs as a **systemd user service** owned by `bored`. It exposes its
 HTTP API only on loopback at **`127.0.0.1:7770`**. Its health endpoint is:
 
 ```text
@@ -8,7 +8,7 @@ http://127.0.0.1:7770/health
 ```
 
 A healthy response is HTTP 200 with `{"ok":true}`. This service does not add a
-public tunnel or change Beckett's dispatch layer.
+public tunnel or change bored's dispatch layer.
 
 ## Service definition
 
@@ -38,20 +38,20 @@ WantedBy=default.target
 
 `Restart=on-failure` restarts a crash after five seconds. `WantedBy=default.target`
 makes the unit start with the user manager. The installer also runs `loginctl
-enable-linger beckett`, which keeps that user manager available after boot even
+enable-linger bored`, which keeps that user manager available after boot even
 before an interactive login.
 
 ## Install or update on loom-desk
 
-Run this as the `beckett` account from the checked-out canonical
+Run this as the `bored` account from the checked-out canonical
 `frgmt0/bored` repository. Pull/build first; the installer also runs `npm ci`
 and `npm run build`, so it is safe to re-run after an update.
 
 ```bash
-cd /home/beckett/Projects/bored
+cd /home/bored/Projects/bored
 git pull --ff-only origin main
 ./scripts/install-systemd-user-service.sh \
-  --repo /home/beckett/beckett \
+  --repo /home/bored/bored \
   --worker 'THE CONFIGURED AGENT DRIVER COMMAND' \
   --port 7770 \
   --start
@@ -110,6 +110,6 @@ This branch does **not** invoke `systemctl --user enable --now bored.service`
 on the live loom-desk user manager: doing so from the worker sandbox could
 replace a live backend with an unreviewed worker command. The install script
 has been syntax-checked and the built server's `/health` endpoint has been
-verified locally. Beckett should courier the install command above, with the
+verified locally. The operator should courier the install command above, with the
 approved worker driver, and perform the final live enable/start and health
 check.

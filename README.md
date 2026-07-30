@@ -1,4 +1,4 @@
-# run-of-show
+# bored
 
 A per-task **dynamic workflow engine with a ticket tracker on top** — both
 layers of the *Run of Show* design proposal (OPS-151 → OPS-152, rev 2):
@@ -73,7 +73,7 @@ examples/              §7 — the three simulated deployments, runnable
 test/                  150+ tests, unit through end-to-end
 ```
 
-Storage layout under the engine root (default `~/.beckett` for the CLI):
+Storage layout under the engine root (default `~/.bored` for the CLI):
 `runs/<ref>.jsonl` (the source of truth), `runs/<ref>.head.json` (cache only),
 `journal/<ref>.log`, `spend.jsonl`.
 
@@ -82,22 +82,22 @@ Storage layout under the engine root (default `~/.beckett` for the CLI):
 ```bash
 # boot the board over a repo; every seat spawns your worker command in its
 # own git worktree, speaking the JSONL driver protocol (adapters/process.ts)
-npx run-of-show serve --root ~/.beckett --repo /path/to/repo \
+npx bored serve --root ~/.bored --repo /path/to/repo \
   --worker "node my-worker.cjs" --port 7770
 
 # file work over the wire (auto-staffs when its needs are met)
-npx run-of-show file --title "notification prefs API" --body "…" --criteria "stores prefs"
-npx run-of-show file --title "prefs UI" --needs "#1"     # promotes when #1 is done
-npx run-of-show board
-npx run-of-show gate "#1" --node design_review --verdict pass
-npx run-of-show nudge "#1" "prefer the small fix" --node implement
+npx bored file --title "notification prefs API" --body "…" --criteria "stores prefs"
+npx bored file --title "prefs UI" --needs "#1"     # promotes when #1 is done
+npx bored board
+npx bored gate "#1" --node design_review --verdict pass
+npx bored nudge "#1" "prefer the small fix" --node implement
 # apply the steer to the *current* in-flight work now (abort+re-staff):
-npx run-of-show nudge "#1" "stop — requirements changed" --node implement --interrupt
+npx bored nudge "#1" "stop — requirements changed" --node implement --interrupt
 ```
 
-A worker is any executable: it gets `BECKETT_MANIFEST` (the §6.4 stage
-manifest, written into `.beckett/stage-manifest.json` in its worktree) and
-`BECKETT_BRIEF`, proves where it is (`worker_ready` with the manifest hash +
+A worker is any executable: it gets `BORED_MANIFEST` (the §6.4 stage
+manifest, written into `.bored/stage-manifest.json` in its worktree) and
+`BORED_BRIEF`, proves where it is (`worker_ready` with the manifest hash +
 the branch/sha it observes via git), emits progress events on stdout, and
 finishes with a done-signal. Each seat has an enforced execution deadline
 (the worker envelope, or `serve --execution-timeout-ms`), and timeout/abort
@@ -120,7 +120,7 @@ npm run build:web          # esbuild + the Tailwind CLI → web/dist
                            # (Vite/vitest/Tailwind choke on a "#" in the repo
                            #  path; esbuild resolves by filesystem path and
                            #  builds fine — hence the hand-rolled web/build.mjs)
-npx run-of-show serve --repo /path/to/repo --worker "…"   # UI at http://127.0.0.1:7770
+npx bored serve --repo /path/to/repo --worker "…"   # UI at http://127.0.0.1:7770
 ```
 
 React + Tailwind v4 + shadcn/ui primitives, lucide-react icons, one violet
@@ -213,9 +213,9 @@ end
 ```
 
 ```bash
-npx run-of-show lint examples/flows/deploy.b   # assemble + lint
-npx run-of-show asm  examples/flows/deploy.b   # print the compiled JSON spec
-npx run-of-show file --title "ship prefs" --flow-script examples/flows/deploy.b
+npx bored lint examples/flows/deploy.b   # assemble + lint
+npx bored asm  examples/flows/deploy.b   # print the compiled JSON spec
+npx bored file --title "ship prefs" --flow-script examples/flows/deploy.b
 ```
 
 `--flow-script` routes `.b` files to the assembler: header lines cover
@@ -232,7 +232,7 @@ numbers.
 ```ts
 import {
   StageManager, GitWorktreeSpawnAdapter, GitMergeProvider, systemClock,
-} from "run-of-show";
+} from "bored";
 
 const adapter = new GitWorktreeSpawnAdapter(repoRoot, systemClock);
 const engine = new StageManager(root, adapter, new GitMergeProvider(adapter), mySink, {
@@ -317,13 +317,13 @@ Coverage highlights:
 ## CLI
 
 ```
-npx run-of-show lint spec.json|flow.b [--max-workers 8]
-npx run-of-show asm flow.b          # compile a .b program to its JSON spec
-npx run-of-show status  "#42.1" --root ~/.beckett
-npx run-of-show journal "#42.1" --tail 20
+npx bored lint spec.json|flow.b [--max-workers 8]
+npx bored asm flow.b          # compile a .b program to its JSON spec
+npx bored status  "#42.1" --root ~/.bored
+npx bored journal "#42.1" --tail 20
 # One clean JSON object per line: ticketRef, runId, timestamp, type,
 # reason, and the event payload. Safe to pipe to jq or an AI operator.
-npx run-of-show events  "#42.1" --tail 20
+npx bored events  "#42.1" --tail 20
 # The same structured feed over HTTP:
 curl -s 'http://127.0.0.1:7770/tickets/%2342.1/events?tail=20'
 ```
@@ -335,7 +335,7 @@ Built from the design PDF (rev 2, 12 July 2026), pages 1–22 (§1 through
 reconstructed from the TOC, §1.6, §3.4, §4.4 and §6.1's forward references.
 Deliberate implementation choices, all documented in-code:
 
-- **Arm branches use a dot separator** (`beckett/task-42.1.arm-2`, not
+- **Arm branches use a dot separator** (`bored/task-42.1.arm-2`, not
   `…/arm-2`): git's ref hierarchy cannot hold both `a/b` and `a/b/c`.
 - **`retries: 0` is representable** — "one pass, no retries" was an explicit
   §2.2 ask; every other counter keeps its ≥1 floor.

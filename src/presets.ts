@@ -244,7 +244,7 @@ export const INT_DESIGN_STATE_MAP: Record<string, "design" | "design_review" | "
 };
 
 /**
- * A flow with no beckett-flow block is compiled from the cast exactly as
+ * A ticket with no flow block is compiled from the cast exactly as
  * today (effort → gate), so existing filings never break (§3.2): low/medium
  * effort → self (one pass); high/xhigh/unset → a fresh adversarial review.
  */

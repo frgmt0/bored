@@ -4,9 +4,9 @@
 ;; an all-merge join lands their diffs on one line, a review gate checks
 ;; the joined diff against the ticket's criteria, and a human signs off.
 ;;
-;;   run-of-show asm  examples/flows/deploy.b     ;; compile to the JSON spec
-;;   run-of-show lint examples/flows/deploy.b     ;; assemble + lint
-;;   run-of-show file --title "ship prefs" --flow-script examples/flows/deploy.b
+;;   bored asm  examples/flows/deploy.b     ;; compile to the JSON spec
+;;   bored lint examples/flows/deploy.b     ;; assemble + lint
+;;   bored file --title "ship prefs" --flow-script examples/flows/deploy.b
 
 init    deploy
 entry   split

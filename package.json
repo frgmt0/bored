@@ -1,7 +1,7 @@
 {
-  "name": "run-of-show",
-  "version": "0.1.0",
-  "description": "A per-task dynamic workflow engine (the run of show): concierge-authored flow specs interpreted by a durable, event-sourced stage manager. Service primitive per OPS-152 design rev 2.",
+  "name": "bored",
+  "version": "0.2.0",
+  "description": "bored — a per-task dynamic workflow engine with a ticket tracker on top: concierge-authored flow specs (JSON, .mjs or .b Bored Assembly) interpreted by a durable, event-sourced stage manager.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -57,7 +57,7 @@
   "type": "module",
   "types": "dist/index.d.ts",
   "bin": {
-    "run-of-show": "dist/cli.js"
+    "bored": "dist/cli.js"
   },
   "engines": {
     "node": ">=20"

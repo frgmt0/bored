@@ -12,7 +12,7 @@ Options:
   --source DIR       bored checkout to run (default: this script's checkout)
   --root DIR         durable bored state directory (default: ~/.local/state/bored)
   --repo DIR         git repository in which worker worktrees are made
-                     (default: --source; set this to the Beckett checkout in production)
+                     (default: --source; set this to the bored checkout in production)
   --port PORT        localhost HTTP port (default: 7770)
   --owner-dm TARGET  owner announcement target (default: owner)
   --max-workers N    global worker cap (default: 4)

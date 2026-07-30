@@ -1,5 +1,5 @@
 /**
- * run-of-show — a per-task dynamic workflow engine, as a service primitive.
+ * bored — a per-task dynamic workflow engine, as a service primitive.
  *
  * Implements the OPS-152 design (rev 2): concierge-authored flow specs
  * (worker / gate / fanout / join) interpreted by a durable, event-sourced

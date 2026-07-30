@@ -187,7 +187,7 @@ export class Tracker {
     if (unmet.length > 0) {
       throw new Error(`${ref} still waits on ${unmet.map((u) => u.ref).join(", ")}`);
     }
-    // A flow with no beckett-flow block is compiled from the cast (§3.2).
+    // A ticket with no flow block is compiled from the cast (§3.2).
     const flow = ticket.flow ?? compileFromCast(ticket.cast ?? DEFAULT_CAST);
     this.mutate(ref, (t) => {
       t.staffed = true;

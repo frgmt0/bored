@@ -34,9 +34,9 @@ end
 ## Using it
 
 ```bash
-run-of-show lint examples/flows/deploy.b      # assemble + lint
-run-of-show asm  examples/flows/deploy.b      # print the compiled JSON spec
-run-of-show file --title "ship prefs" \
+bored lint examples/flows/deploy.b      # assemble + lint
+bored asm  examples/flows/deploy.b      # print the compiled JSON spec
+bored file --title "ship prefs" \
   --flow-script examples/flows/deploy.b       # file it; .b routes to the assembler
 ```
 

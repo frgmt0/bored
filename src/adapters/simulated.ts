@@ -239,7 +239,7 @@ export class SimulatedSpawnAdapter implements SpawnAdapter {
   }
 
   taskBranch(ref: string): string {
-    return `beckett/task-${refToSlug(ref)}`;
+    return `bored/task-${refToSlug(ref)}`;
   }
 
   provision(id: {

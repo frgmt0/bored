@@ -3,7 +3,7 @@
 # ~/.config/systemd/user/bored.service.
 #
 # Keep this service user-scoped: the tracker state and git worktrees belong to
-# the Beckett account, and the HTTP listener deliberately stays on localhost.
+# the bored service account, and the HTTP listener deliberately stays on localhost.
 [Unit]
 Description=bored ticket tracker and workflow engine
 Documentation=https://github.com/frgmt0/bored/blob/main/docs/loom-desk-service.md

@@ -24,8 +24,8 @@
  * leaves the steer buffered — the engine folds it into the next seat's brief.
  *
  * Before launch the adapter writes the §6.4 stage manifest to
- * `.beckett/stage-manifest.json` and the brief to `.beckett/brief.md` in
- * the worktree, and exports BECKETT_MANIFEST / BECKETT_BRIEF so the worker
+ * `.bored/stage-manifest.json` and the brief to `.bored/brief.md` in
+ * the worktree, and exports BORED_MANIFEST / BORED_BRIEF so the worker
  * can complete the readiness handshake (echo the manifest hash plus the
  * branch/sha it actually observes via git).
  *
@@ -116,7 +116,7 @@ export class ProcessSpawnAdapter implements SpawnAdapter {
 
   spawn(request: SeatRequest): WorkerHandle {
     if (!this.deliverFn) throw new Error("ProcessSpawnAdapter not connected to an engine");
-    const dotdir = path.join(request.worktree, ".beckett");
+    const dotdir = path.join(request.worktree, ".bored");
     fs.mkdirSync(dotdir, { recursive: true });
     const manifestPath = path.join(dotdir, "stage-manifest.json");
     fs.writeFileSync(manifestPath, JSON.stringify(request.manifest, null, 2));
@@ -129,10 +129,10 @@ export class ProcessSpawnAdapter implements SpawnAdapter {
       env: {
         ...process.env,
         ...env,
-        BECKETT_MANIFEST: manifestPath,
-        BECKETT_BRIEF: briefPath,
-        BECKETT_SEAT: request.seatKey,
-        BECKETT_REF: request.ref,
+        BORED_MANIFEST: manifestPath,
+        BORED_BRIEF: briefPath,
+        BORED_SEAT: request.seatKey,
+        BORED_REF: request.ref,
       },
       stdio: ["pipe", "pipe", "pipe"],
       // A detached child is the leader of a new process group on POSIX. This
