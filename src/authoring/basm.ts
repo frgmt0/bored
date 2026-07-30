@@ -292,6 +292,7 @@ export function assembleBasm(source: string, lintOpts?: LintOptions): BasmProgra
   let entryLine = 0;
   let needs: string[] | undefined;
   let stateMap: Record<string, TicketState> | undefined;
+  const stateMapLines = new Map<string, number>();
   const budget: FlowBudget = {};
   let budgetSeen = false;
   const supervise: SuperviseSpec = {};
@@ -377,6 +378,7 @@ export function assembleBasm(source: string, lintOpts?: LintOptions): BasmProgra
             );
           }
           stateMap = { ...(stateMap ?? {}), [labelTok.text]: stateTok.text as TicketState };
+          stateMapLines.set(labelTok.text, n);
           break;
         }
         case "budget": {
@@ -573,7 +575,10 @@ export function assembleBasm(source: string, lintOpts?: LintOptions): BasmProgra
   }
   for (const [stateNode] of Object.entries(stateMap ?? {})) {
     if (!labelLines.has(stateNode)) {
-      throw new BasmError(lastLine, `statemap references unknown label "${stateNode}"`);
+      throw new BasmError(
+        stateMapLines.get(stateNode) ?? lastLine,
+        `statemap references unknown label "${stateNode}"`,
+      );
     }
   }
 
